@@ -196,14 +196,38 @@ def generate(out_char, out_portrait):
         if base_id in MIRRORED:
             base = base.transpose(Image.FLIP_LEFT_RIGHT)
         factor, bias = VARIANTS[key]
-        _tint(base, factor, bias).save(os.path.join(out_portrait, f"{key}.png"))
+        _tint(_bust(base), factor, bias).save(os.path.join(out_portrait, f"{key}.png"))
 
     for cid in made:
         base = Image.open(os.path.join(FINAL, f"{cid}.png")).convert("RGBA")
         if cid in MIRRORED:
             base = base.transpose(Image.FLIP_LEFT_RIGHT)
         _bust(base).save(os.path.join(out_portrait, f"{cid}_normal.png"))
+
+    _finish_placeholders(out_char, out_portrait)
     return made
+
+
+def _finish_placeholders(out_char, out_portrait):
+    """Give the characters still on placeholder art the same shadow shape and
+    portrait canvas as the painted ones, so the two sets mix without a size
+    jump. Their sprites keep their own pixels; only the extras are rebuilt."""
+    for path in sorted(os.listdir(out_char)):
+        if not path.endswith(".png") or "_" in path:
+            continue
+        cid = path[:-4]
+        if cid in SOURCE_OF:
+            continue
+        size = Image.open(os.path.join(out_char, path)).size
+        _shadow(size).save(os.path.join(out_char, f"{cid}_shadow.png"))
+
+    for path in sorted(os.listdir(out_portrait)):
+        if not path.endswith(".png"):
+            continue
+        p = os.path.join(out_portrait, path)
+        im = Image.open(p).convert("RGBA")
+        if im.width != PORTRAIT:
+            im.resize((PORTRAIT, PORTRAIT), Image.NEAREST).save(p)
 
 
 if __name__ == "__main__":
