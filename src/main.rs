@@ -66,12 +66,18 @@ fn run_move_qa(game: &mut game::run::Game) {
     check("walk left", left.0 < right.0 - 40.0, format!("dx={:+.1}", left.0 - right.0));
     check("face left", game.qa_pose().contains("facing=-1"), game.qa_pose());
 
-    hold(game, 0.0, -1.0, 90);
-    let up = game.qa_player();
-    check("walk up clamps at 538", (up.1 - 538.0).abs() < 0.8, format!("y={:.1}", up.1));
-    hold(game, 0.0, 1.0, 120);
-    let down = game.qa_player();
-    check("walk down clamps at 588", (down.1 - 588.0).abs() < 0.8, format!("y={:.1}", down.1));
+    // The walkable band belongs to the biome, so hold past the edge and check
+    // the position stops changing instead of hardcoding a floor.
+    hold(game, 0.0, -1.0, 240);
+    let up = game.qa_player().1;
+    hold(game, 0.0, -1.0, 60);
+    let up2 = game.qa_player().1;
+    check("walk up stops at the biome floor", (up2 - up).abs() < 0.8 && up2 < 566.0, format!("y={:.1}", up2));
+    hold(game, 0.0, 1.0, 300);
+    let down = game.qa_player().1;
+    hold(game, 0.0, 1.0, 60);
+    let down2 = game.qa_player().1;
+    check("walk down stops at the biome floor", (down2 - down).abs() < 0.8 && down2 > up2, format!("y={:.1}", down2));
 
     game.qa_teleport(60.0);
     hold(game, -1.0, 0.0, 60);
