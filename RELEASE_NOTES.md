@@ -1,0 +1,39 @@
+# v0.2.1
+
+First versioned release of Gift of Education, built by CI from the tagged commit.
+
+## What this build is
+
+An educational RPG across three underwater biomes. River washes onto a moonlit
+beach, falls into a storybook world, and has to solve riddles, win rhythm battles
+and recover the Elixir of Literacy to cure Nadia.
+
+## Art: one drawn height for the whole cast
+
+- Every character is scaled through a single `CAST_H = 88 px` constant, so the tall
+  painted sprites and the short placeholder sprites stand at the same height on screen.
+- Shadows are baked onto each character's own canvas at the bottom edge and use the
+  same scale factor as the body, so nobody floats above or drags a mis-sized shadow.
+- Portraits are generated as 192x192 busts, which fixes dialogue boxes that used to
+  squash full-body expression variants (nadia_sick, nadia_cured, jill_shocked).
+- Characters still waiting on final art (grandparent, mark, sophie, lady, towtou,
+  genie, thaumiel, tenebris, gill, scal) use nearest-upscaled 192 px portraits and
+  correctly sized shadows, so they sit in the dialogue box like the painted cast.
+
+## Hand-drawn cast
+
+River, Nadia, Kenny, Queen Crab, the two seahorse guards, the angelfish, the shark
+stonefish, jack, jill and the three anglerfish are all generated from the source
+paintings: 288 px canvases, five walk frames each, baked silhouette shadows.
+
+## Downloads
+
+- **Windows**: `GiftOfEducation-windows-x86_64.exe`. Standalone GUI binary, double-click to play.
+- **Linux**: `GiftOfEducation-linux-x86_64.tar.gz`. Extract and run `GiftOfEducation`; every asset is bundled inside.
+- **Browser**: `GiftOfEducation-web.zip`. Extract, serve over HTTP and open `play.html`.
+
+## How it was checked
+
+Unit tests plus QA scene captures from the packaged binary (title, intro, kelp, coral,
+jill, thaumiel, grandparent, ending), then the CI matrix building Linux, Windows and
+the WebGL bundle from this tag.
