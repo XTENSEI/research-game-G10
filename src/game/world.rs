@@ -2,7 +2,7 @@
 //! Ansimuz reef fauna, particles, camera smoothing, and crisp prompts.
 
 use macroquad::prelude::*;
-use crate::art::{c, draw_tile, fx::Fx, Textures};
+use crate::art::{c, cast_k, draw_tile, fx::Fx, Textures};
 use crate::game::script::Biome;
 use crate::game::ui::{draw_dlg_shadow, draw_nine_slice, draw_tag_shadow, dlg_width, tag_width, Skin};
 use crate::game::Progress;
@@ -1144,8 +1144,9 @@ impl World {
         // Crisp integer scaling (avoid 1.015 fractional Y shimmer on static pixel art!)
         let near = a.patrol.is_none() && (self.player.0 - a.x).abs() <= REACH;
         let talk_hop = if near && ((phase_t * 4.2) as usize % 4 == 1) { -2.0 } else { 0.0 };
-        let dw = spr.width() * a.scale;
-        let dh = spr.height() * a.scale;
+        let k = a.scale * cast_k(&a.tex) / 3.0;
+        let dw = spr.width() * k;
+        let dh = spr.height() * k;
         let face = if a.patrol.is_none() && (self.player.0 - a.x).abs() < 230.0 {
             if self.player.0 >= a.x { 1.0 } else { -1.0 }
         } else {
@@ -1153,8 +1154,9 @@ impl World {
         };
 
         if let Some(sh) = (!a.anim.is_empty()).then(|| tex.shadow_of(a.anim)).flatten() {
-            let sw = sh.width() * a.scale;
-            let shh = sh.height() * a.scale;
+            let sk = a.scale * cast_k(&a.tex) / 3.0;
+            let sw = sh.width() * sk;
+            let shh = sh.height() * sk;
             draw_texture_ex(sh, sx - sw * 0.5, a.y - shh * 0.5, WHITE, DrawTextureParams {
                 dest_size: Some(vec2(sw, shh)),
                 ..Default::default()
@@ -1191,8 +1193,9 @@ impl World {
         for &(ax, ay, aface, life, aswim) in &self.afterimages {
             let k = (life / 0.22).clamp(0.0, 1.0);
             let aspr = if aswim { &tex.river_swim[((life * 14.0) as usize) % 4] } else { spr };
-            let aw = aspr.width() * 3.0 * self.scale_x;
-            let ah = aspr.height() * 3.0 * self.scale_y;
+            let ak = cast_k(aspr);
+            let aw = aspr.width() * ak * self.scale_x;
+            let ah = aspr.height() * ak * self.scale_y;
             draw_texture_ex(
                 aspr,
                 ax - cam - aw * 0.5,
@@ -1206,8 +1209,9 @@ impl World {
             );
         }
 
-        let dw = spr.width() * 3.0 * self.scale_x;
-        let dh = spr.height() * 3.0 * self.scale_y;
+        let k = cast_k(spr);
+        let dw = spr.width() * k * self.scale_x;
+        let dh = spr.height() * k * self.scale_y;
         let float_off = if swimming && dashing {
             -12.0 + (t * 5.5).sin() * 4.5
         } else {
@@ -1216,8 +1220,9 @@ impl World {
 
         if let Some(sh) = tex.shadow_of("river") {
             let sh_scale = (1.0 - float_off.abs() * 0.012).clamp(0.65, 1.15);
-            let sw = sh.width() * 3.0 * sh_scale;
-            let shh = sh.height() * 3.0 * sh_scale;
+            let sk = cast_k(&sh) * sh_scale;
+            let sw = sh.width() * sk;
+            let shh = sh.height() * sk;
             draw_texture_ex(sh, sx - sw * 0.5, feet_y - shh * 0.5, WHITE, DrawTextureParams {
                 dest_size: Some(vec2(sw, shh)),
                 ..Default::default()

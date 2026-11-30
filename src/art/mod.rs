@@ -172,8 +172,33 @@ async fn load_linear(path: &str) -> Texture2D {
     crate::embedded::load_tex(path, FilterMode::Linear).await
 }
 
+/// Painted final art is a big canvas that has to be filtered down smoothly,
+/// while the pixel placeholders it replaces must stay crisp. The canvas size
+/// tells the two apart, so both styles can coexist while the cast is replaced
+/// a character at a time.
+async fn load_cast(path: &str) -> Texture2D {
+    let t = load_linear(path).await;
+    if t.width() < 96.0 {
+        load_crisp(path).await
+    } else {
+        t
+    }
+}
+
 async fn char_tex(name: &str) -> Texture2D {
-    load_crisp(&format!("assets/game/char/{}.png", name)).await
+    load_cast(&format!("assets/game/char/{}.png", name)).await
+}
+
+/// Draw scale for a cast texture. The pixel placeholders are ~38 px tall and
+/// the world draws them at 3x; final art arrives on a 192x288 canvas, so every
+/// draw site asks for the factor instead of assuming 3 and the painted cast
+/// lands at exactly the footprint the placeholder had.
+pub fn cast_k(tex: &Texture2D) -> f32 {
+    if tex.height() >= 96.0 {
+        114.0 / tex.height()
+    } else {
+        3.0
+    }
 }
 
 async fn tile_tex(name: &str) -> Texture2D {
@@ -360,7 +385,7 @@ impl Textures {
             .iter()
             .map(|pk| format!("assets/game/portraits/{}.png", pk))
             .collect();
-        let ptex = crate::game::join_all(ppaths.iter().map(|p| load_crisp(p)).collect()).await;
+        let ptex = crate::game::join_all(ppaths.iter().map(|p| load_cast(p)).collect()).await;
         for (&pk, t) in PORTRAIT_KEYS.iter().zip(ptex.into_iter()) {
             portraits.insert(pk.to_string(), t);
         }

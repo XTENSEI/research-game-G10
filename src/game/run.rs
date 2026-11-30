@@ -3,7 +3,7 @@
 use std::collections::VecDeque;
 use macroquad::prelude::*;
 
-use crate::art::{c, fx::Fx, Textures};
+use crate::art::{Textures, c, cast_k, fx::Fx};
 use crate::audio::{AudioSys, MusicTrack};
 use crate::game::{
     cosma, gate, kenny_battle, maze, save,
@@ -1847,24 +1847,27 @@ impl Game {
         // Grounded animated River (idle blink) & claw-snapping Kenny flanking the Tome on sand
         let feet_y = 562.0;
         if let Some(sh) = self.tex.shadow_of("river") {
-            let sw = sh.width() * 3.0;
-            draw_texture_ex(sh, w * 0.5 - 230.0 - sw * 0.5, feet_y - sh.height() * 1.5, WHITE, DrawTextureParams {
-                dest_size: Some(vec2(sw, sh.height() * 3.0)),
+            let sk = cast_k(&sh);
+            let sw = sh.width() * sk;
+            draw_texture_ex(sh, w * 0.5 - 230.0 - sw * 0.5, feet_y - sh.height() * sk * 0.5, WHITE, DrawTextureParams {
+                dest_size: Some(vec2(sw, sh.height() * sk)),
                 ..Default::default()
             });
         }
         let r_spr = if (t % 3.6) > 3.42 { self.tex.idle_of("river").unwrap_or(&self.tex.river) } else { &self.tex.river };
-        let rw = r_spr.width() * 3.0;
-        let rh = r_spr.height() * 3.0;
+        let rk = cast_k(r_spr);
+        let rw = r_spr.width() * rk;
+        let rh = r_spr.height() * rk;
         draw_texture_ex(r_spr, w * 0.5 - 230.0 - rw * 0.5, feet_y - rh, WHITE, DrawTextureParams {
             dest_size: Some(vec2(rw, rh)),
             ..Default::default()
         });
 
         if let Some(sh) = self.tex.shadow_of("kenny") {
-            let sw = sh.width() * 3.0;
-            draw_texture_ex(sh, w * 0.5 + 230.0 - sw * 0.5, feet_y - sh.height() * 1.5, WHITE, DrawTextureParams {
-                dest_size: Some(vec2(sw, sh.height() * 3.0)),
+            let sk = cast_k(&sh);
+            let sw = sh.width() * sk;
+            draw_texture_ex(sh, w * 0.5 + 230.0 - sw * 0.5, feet_y - sh.height() * sk * 0.5, WHITE, DrawTextureParams {
+                dest_size: Some(vec2(sw, sh.height() * sk)),
                 ..Default::default()
             });
         }
@@ -1876,8 +1879,9 @@ impl Game {
             4 => &self.tex.walks["kenny"][3],
             _ => self.tex.idle_of("kenny").unwrap_or(&self.tex.kenny),
         };
-        let kw = k_spr.width() * 3.0;
-        let kh = k_spr.height() * 3.0;
+        let kk = cast_k(k_spr);
+        let kw = k_spr.width() * kk;
+        let kh = k_spr.height() * kk;
         draw_texture_ex(k_spr, w * 0.5 + 230.0 - kw * 0.5, feet_y - kh, WHITE, DrawTextureParams {
             dest_size: Some(vec2(kw, kh)),
             flip_x: true,
