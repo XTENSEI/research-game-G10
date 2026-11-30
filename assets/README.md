@@ -8,7 +8,10 @@ hand-edit them: change `tools/build.py` or drop replacement art in with the same
 - `vendor/`: third-party CC0 / OFL source packs, plus `vendor/README.md` with the
   licence and source link for each.
 - `fonts/`: pixel TTFs (Press Start 2P, VT323) and their OFL licences.
-- `tools/build.py`: the whole art pipeline. Reads `vendor/` and writes `game/`.
+- `tools/build.py`: the whole art pipeline. Reads `vendor/` and `final/`, writes `game/`.
+- `tools/final_cast.py`: cuts the hand-drawn cast exports down to sprite frames and busts.
+- `final/`: the artist's final character art, one 192x288 PNG per cast id, feet on the
+  canvas bottom. This is the source of truth for painted characters.
 - `tools/devserver.py`: tiny no-cache HTTP server for browser testing.
 - `game/`: generated runtime assets.
 
@@ -51,3 +54,17 @@ without touching the others.
    `docs/DESIGN.md` so the rest of the scenes stay consistent.
 4. `cargo build --release` and `cargo run -- --shot` to check the new sprite in the
    Candy Land screen.
+
+## Final cast art
+
+`assets/final/<id>.png` holds the painted version of a character (192x288, feet on the
+bottom edge). `tools/final_cast.py` derives the frames the engine loads: `<id>.png`,
+`<id>_idle.png`, `<id>_w1..w4.png`, `<id>_shadow.png`, `river_swim1..4.png`, plus a
+192x192 dialogue bust `<id>_normal.png` and the expression variants. Characters without
+a file in `final/` keep the generated pixel placeholder, so the cast can be replaced one
+character at a time. Painted sprites are filtered smoothly and sized by their canvas
+height, pixel ones stay crisp, so both styles can share a scene during the handover.
+
+Mapping used for the first batch (from the character sheet in `SCRIPT RES.pdf`):
+river, nadia, kenny (kelp crab), queen_crab, guard_a/b (helmeted seahorses), angelfish,
+stonefish, jack and jill (billfish), angler_a/b/c.
