@@ -201,6 +201,18 @@ pub fn cast_k(tex: &Texture2D) -> f32 {
     }
 }
 
+/// Top edge for a shadow texture so its contact patch lands on the feet. The
+/// painted shadow keeps its ellipse at the bottom of a full-height canvas, so
+/// the canvas has to be bottom-aligned; pixel shadows are centred like before.
+pub fn shadow_top(feet_y: f32, tex: &Texture2D) -> f32 {
+    let h = tex.height() * cast_k(tex);
+    if tex.height() >= 96.0 {
+        feet_y - h + 3.0
+    } else {
+        feet_y - h * 0.5
+    }
+}
+
 async fn tile_tex(name: &str) -> Texture2D {
     load_crisp(&format!("assets/game/tiles/{}.png", name)).await
 }
