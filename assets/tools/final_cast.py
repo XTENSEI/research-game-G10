@@ -40,7 +40,7 @@ MIRRORED = {"guard_b"}
 
 # Characters that are not person-sized keep their true proportions inside the
 # same 288 px canvas, so the engine still scales everyone by one factor.
-HEIGHT_FACTOR = {"kenny": 0.62}
+HEIGHT_FACTOR = {"kenny": 0.62, "nadia": 0.76}
 
 # Sprite canvas: 2:3, four times the 48x72 the engine draws, so a linear
 # downscale keeps the painting smooth.
