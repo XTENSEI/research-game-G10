@@ -347,6 +347,19 @@ impl Game {
                 let l = &script::AQUA_WAKE[2];
                 self.dlg.say_expr(l.who, l.expr, l.text, &self.tex);
             }
+            "thaumiel" => {
+                self.enter_biome(Biome::Slums, false);
+                self.world.player.0 = 1220.0;
+                if let Some(l) = script::SLUMS_ARRIVE.iter().find(|l| l.who == "Thaumiel") {
+                    self.dlg.say_expr(l.who, l.expr, l.text, &self.tex);
+                }
+            }
+            "grandparent" => {
+                self.enter_biome(Biome::Home, false);
+                if let Some(l) = script::HOME_ENDING.iter().find(|l| l.who == "Grandparent") {
+                    self.dlg.say_expr(l.who, l.expr, l.text, &self.tex);
+                }
+            }
             "rap_battle" => {
                 self.enter_biome(Biome::Coral, false);
                 self.world.player.0 = 3680.0;
