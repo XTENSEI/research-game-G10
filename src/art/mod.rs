@@ -194,35 +194,16 @@ async fn char_tex(name: &str) -> Texture2D {
 /// is the one number to change to resize the whole cast.
 pub const CAST_H: f32 = 88.0;
 
-/// The height the pixel placeholder cast was authored for, kept so their
-/// shadows stay proportional to the bodies.
-pub const PIXEL_CAST_H: f32 = 114.0;
-
 /// Draw scale for a cast texture: its canvas height maps onto `CAST_H`.
 pub fn cast_k(tex: &Texture2D) -> f32 {
     CAST_H / tex.height()
 }
 
-/// Shadow scale: painted shadows share the body canvas, while the pixel
-/// placeholders ship a small 12 px strip authored at three times its size.
-pub fn shadow_k(tex: &Texture2D) -> f32 {
-    if tex.height() >= 96.0 {
-        CAST_H / tex.height()
-    } else {
-        CAST_H / PIXEL_CAST_H * 3.0
-    }
-}
-
-/// Top edge for a shadow texture so its contact patch lands on the feet. The
-/// painted shadow keeps its ellipse at the bottom of a full-height canvas, so
-/// the canvas has to be bottom-aligned; pixel shadows are centred like before.
+/// Top edge that puts a shadow's contact patch on the feet. Every shadow is
+/// baked on its character's own canvas with the ellipse on the bottom edge, so
+/// the same scale and offset work for painted and placeholder cast alike.
 pub fn shadow_top(feet_y: f32, tex: &Texture2D) -> f32 {
-    let h = tex.height() * shadow_k(tex);
-    if tex.height() >= 96.0 {
-        feet_y - h + 3.0
-    } else {
-        feet_y - h * 0.5
-    }
+    feet_y - tex.height() * cast_k(tex) + 3.0
 }
 
 async fn tile_tex(name: &str) -> Texture2D {
