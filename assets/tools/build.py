@@ -40,6 +40,11 @@ for stale in ("jin", "kandy", "matt"):
 
 pixel_cast.generate_all(OUT_CHAR, OUT_PORTRAIT, OUT_INTRO, OUT_PROPS)
 
+# Final hand-drawn cast: replaces the placeholder frames for every character
+# that has art in `assets/final`, and paints their dialogue busts.
+import final_cast
+final_cast.generate(OUT_CHAR, OUT_PORTRAIT)
+
 # ---------------------------------------------------------------------------
 # 2. Crisp 16x16 Biome Tiles (Kelp Forest, Home, Coral City, Crab Castle)
 # ---------------------------------------------------------------------------
