@@ -1910,6 +1910,10 @@ impl Game {
             flip_x: true,
             ..Default::default()
         });
+
+        // Build version, read from the crate so it always matches Cargo.toml.
+        let ver = format!("v{}", env!("CARGO_PKG_VERSION"));
+        draw_dlg_shadow(&ver, w - dlg_width(&ver, 12) - 14.0, 706.0, 12, title_skin.muted);
     }
 
     fn draw_title_buttons(&mut self, skin: &Skin) {
