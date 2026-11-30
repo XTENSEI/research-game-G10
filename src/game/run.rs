@@ -298,6 +298,12 @@ impl Game {
                 self.enter_biome(Biome::Kelp, false);
                 self.world.player.0 = 440.0;
             }
+            // --seq=walk samples the stride with the harness holding right
+            "walk" => {
+                self.enter_biome(Biome::Kelp, false);
+                self.world.player.0 = 440.0;
+                self.world.bot_dir = 1.0;
+            }
             "crab_qte" => {
                 self.enter_biome(Biome::Kelp, false);
                 self.phase = Phase::CrabQte { timer: 5.5, prog: 0.42 };
