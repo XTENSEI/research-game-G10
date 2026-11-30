@@ -189,15 +189,27 @@ async fn char_tex(name: &str) -> Texture2D {
     load_cast(&format!("assets/game/char/{}.png", name)).await
 }
 
-/// Draw scale for a cast texture. The pixel placeholders are ~38 px tall and
-/// the world draws them at 3x; final art arrives on a 192x288 canvas, so every
-/// draw site asks for the factor instead of assuming 3 and the painted cast
-/// lands at exactly the footprint the placeholder had.
+/// Height every cast sprite is drawn at, whatever its canvas: the painted art
+/// ships at 288 px, the pixel placeholders at ~38 px, and both land here. This
+/// is the one number to change to resize the whole cast.
+pub const CAST_H: f32 = 88.0;
+
+/// The height the pixel placeholder cast was authored for, kept so their
+/// shadows stay proportional to the bodies.
+pub const PIXEL_CAST_H: f32 = 114.0;
+
+/// Draw scale for a cast texture: its canvas height maps onto `CAST_H`.
 pub fn cast_k(tex: &Texture2D) -> f32 {
+    CAST_H / tex.height()
+}
+
+/// Shadow scale: painted shadows share the body canvas, while the pixel
+/// placeholders ship a small 12 px strip authored at three times its size.
+pub fn shadow_k(tex: &Texture2D) -> f32 {
     if tex.height() >= 96.0 {
-        114.0 / tex.height()
+        CAST_H / tex.height()
     } else {
-        3.0
+        CAST_H / PIXEL_CAST_H * 3.0
     }
 }
 
@@ -205,7 +217,7 @@ pub fn cast_k(tex: &Texture2D) -> f32 {
 /// painted shadow keeps its ellipse at the bottom of a full-height canvas, so
 /// the canvas has to be bottom-aligned; pixel shadows are centred like before.
 pub fn shadow_top(feet_y: f32, tex: &Texture2D) -> f32 {
-    let h = tex.height() * cast_k(tex);
+    let h = tex.height() * shadow_k(tex);
     if tex.height() >= 96.0 {
         feet_y - h + 3.0
     } else {

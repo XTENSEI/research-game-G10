@@ -3,7 +3,7 @@
 use std::collections::VecDeque;
 use macroquad::prelude::*;
 
-use crate::art::{Textures, c, cast_k, fx::Fx, shadow_top};
+use crate::art::{Textures, c, cast_k, fx::Fx, shadow_k, shadow_top};
 use crate::audio::{AudioSys, MusicTrack};
 use crate::game::{
     cosma, gate, kenny_battle, maze, save,
@@ -1853,7 +1853,7 @@ impl Game {
         // Grounded animated River (idle blink) & claw-snapping Kenny flanking the Tome on sand
         let feet_y = 562.0;
         if let Some(sh) = self.tex.shadow_of("river") {
-            let sk = cast_k(&sh);
+            let sk = shadow_k(&sh);
             let sw = sh.width() * sk;
             draw_texture_ex(sh, w * 0.5 - 230.0 - sw * 0.5, shadow_top(feet_y, &sh), WHITE, DrawTextureParams {
                 dest_size: Some(vec2(sw, sh.height() * sk)),
@@ -1870,7 +1870,7 @@ impl Game {
         });
 
         if let Some(sh) = self.tex.shadow_of("kenny") {
-            let sk = cast_k(&sh);
+            let sk = shadow_k(&sh);
             let sw = sh.width() * sk;
             draw_texture_ex(sh, w * 0.5 + 230.0 - sw * 0.5, shadow_top(feet_y, &sh), WHITE, DrawTextureParams {
                 dest_size: Some(vec2(sw, sh.height() * sk)),

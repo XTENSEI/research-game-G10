@@ -2,7 +2,7 @@
 //! Ansimuz reef fauna, particles, camera smoothing, and crisp prompts.
 
 use macroquad::prelude::*;
-use crate::art::{c, cast_k, draw_tile, fx::Fx, shadow_top, Textures};
+use crate::art::{c, cast_k, draw_tile, fx::Fx, shadow_k, shadow_top, Textures};
 use crate::game::script::Biome;
 use crate::game::ui::{draw_dlg_shadow, draw_nine_slice, draw_tag_shadow, dlg_width, tag_width, Skin};
 use crate::game::Progress;
@@ -1154,7 +1154,7 @@ impl World {
         };
 
         if let Some(sh) = (!a.anim.is_empty()).then(|| tex.shadow_of(a.anim)).flatten() {
-            let sk = a.scale * cast_k(&a.tex) / 3.0;
+            let sk = a.scale / 3.0 * shadow_k(sh);
             let sw = sh.width() * sk;
             let shh = sh.height() * sk;
             draw_texture_ex(sh, sx - sw * 0.5, shadow_top(a.y, sh), WHITE, DrawTextureParams {
@@ -1220,7 +1220,7 @@ impl World {
 
         if let Some(sh) = tex.shadow_of("river") {
             let sh_scale = (1.0 - float_off.abs() * 0.012).clamp(0.65, 1.15);
-            let sk = cast_k(&sh) * sh_scale;
+            let sk = shadow_k(&sh) * sh_scale;
             let sw = sh.width() * sk;
             let shh = sh.height() * sk;
             draw_texture_ex(sh, sx - sw * 0.5, shadow_top(feet_y, &sh), WHITE, DrawTextureParams {
