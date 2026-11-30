@@ -341,6 +341,12 @@ impl Game {
                 self.enter_biome(Biome::Coral, false);
                 self.world.player.0 = 1380.0;
             }
+            "jill" | "aqua_wake" => {
+                self.enter_biome(Biome::Coral, false);
+                self.world.player.0 = 1380.0;
+                let l = &script::AQUA_WAKE[2];
+                self.dlg.say_expr(l.who, l.expr, l.text, &self.tex);
+            }
             "rap_battle" => {
                 self.enter_biome(Biome::Coral, false);
                 self.world.player.0 = 3680.0;
