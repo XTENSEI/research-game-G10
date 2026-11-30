@@ -38,6 +38,10 @@ SOURCE_OF = {
 
 MIRRORED = {"guard_b"}
 
+# Characters that are not person-sized keep their true proportions inside the
+# same 288 px canvas, so the engine still scales everyone by one factor.
+HEIGHT_FACTOR = {"kenny": 0.62}
+
 # Sprite canvas: 2:3, four times the 48x72 the engine draws, so a linear
 # downscale keeps the painting smooth.
 W, H = 192, 288
@@ -58,14 +62,25 @@ def _fit(im, w, h):
 
 
 def normalise_sources(incoming, out_dir=FINAL):
-    """One-off: trim each export to its figure and lay it on the 2:3 canvas."""
+    """One-off: trim each export and give every figure the same height.
+
+    Height is the shared measure, not the bounding box: a character with wide
+    arms or a long bill would otherwise be shrunk by its width and stand a head
+    shorter than the rest. Wide poses get a wider canvas instead, and the
+    engine scales by canvas height, so everyone lands the same size.
+    """
     os.makedirs(out_dir, exist_ok=True)
     for cid, src in sorted(SOURCE_OF.items()):
         im = Image.open(os.path.join(incoming, src)).convert("RGBA")
         im = im.crop(im.split()[3].getbbox())
-        im = _shrink(im, W - 6, H - 4)
-        canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        canvas.paste(im, ((W - im.width) // 2, H - im.height), im)
+        # feet on the canvas bottom, figure scaled by its own height factor
+        target_h = (H - 4) * HEIGHT_FACTOR.get(cid, 1.0)
+        scale = target_h / im.height
+        nw = max(1, round(im.width * scale))
+        im = _shrink(im, nw, int(target_h))
+        cw = max(W, im.width + 6)
+        canvas = Image.new("RGBA", (cw, H), (0, 0, 0, 0))
+        canvas.paste(im, ((cw - im.width) // 2, H - im.height), im)
         canvas.save(os.path.join(out_dir, f"{cid}.png"))
 
 
@@ -83,11 +98,11 @@ def _frame(base, dy=0, lean=0.0, squash=1.0):
 
 def _shadow(size):
     im = Image.new("RGBA", size, (0, 0, 0, 0))
-    sw, sh = int(size[0] * 0.62), max(6, int(size[1] * 0.075))
+    sw, sh = int(size[0] * 0.95), max(8, int(size[1] * 0.09))
     oval = Image.new("L", (sw, sh), 0)
     from PIL import ImageDraw
-    ImageDraw.Draw(oval).ellipse((0, 0, sw - 1, sh - 1), fill=120)
-    oval = oval.filter(ImageFilter.GaussianBlur(max(1, sh // 4)))
+    ImageDraw.Draw(oval).ellipse((0, 0, sw - 1, sh - 1), fill=190)
+    oval = oval.filter(ImageFilter.GaussianBlur(max(2, sh // 3)))
     shadow = Image.new("RGBA", (sw, sh), (16, 8, 20, 0))
     shadow.putalpha(oval)
     im.paste(shadow, ((size[0] - sw) // 2, size[1] - sh), shadow)
