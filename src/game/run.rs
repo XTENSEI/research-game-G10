@@ -3,7 +3,7 @@
 use std::collections::VecDeque;
 use macroquad::prelude::*;
 
-use crate::art::{Textures, c, cast_k, fx::Fx, shadow_top};
+use crate::art::{Textures, c, cast_k, fx::Fx, shadow_top, view_mouse, VIEW_H, VIEW_W};
 use crate::audio::{AudioSys, MusicTrack};
 use crate::game::{
     cosma, gate, kenny_battle, maze, save,
@@ -150,13 +150,22 @@ pub struct Game {
     auto_t: f32,
     auto_seen: std::collections::HashSet<String>,
     last_chars: usize,
+    fullscreen: bool,
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_fullscreen(on: bool) {
+    set_fullscreen(on);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn apply_fullscreen(_on: bool) {}
 
 impl Game {
     pub async fn new() -> Self {
         crate::game::ui::ensure_fonts().await;
         let tex = Textures::load().await;
-        let fx = Fx::new(screen_width().max(1024.0), screen_height().max(720.0)).await;
+        let fx = Fx::new(VIEW_W, VIEW_H).await;
         let audio = crate::audio::load().await;
         let world = World::new(Biome::Kelp, &tex);
         let has_save = save::load().is_some();
@@ -181,6 +190,7 @@ impl Game {
             auto_t: 0.0,
             auto_seen: std::collections::HashSet::new(),
             last_chars: 0,
+            fullscreen: false,
         };
         g.audio.ensure_music(MusicTrack::Town);
         g
@@ -572,6 +582,15 @@ impl Game {
 
         if is_key_pressed(KeyCode::M) {
             self.audio.toggle_mute();
+        }
+
+        // The frame is letterboxed to a fixed canvas, so going fullscreen only
+        // changes the window: no layout has to know about it.
+        let alt_enter = (is_key_down(KeyCode::LeftAlt) || is_key_down(KeyCode::RightAlt))
+            && is_key_pressed(KeyCode::Enter);
+        if is_key_pressed(KeyCode::F11) || alt_enter {
+            self.fullscreen = !self.fullscreen;
+            apply_fullscreen(self.fullscreen);
         }
 
         // Global UI overlays inside Explore (consume close keys cleanly here so draw() doesn't re-close same frame)
@@ -1121,7 +1140,7 @@ impl Game {
                 if is_key_down(KeyCode::Left) || is_key_down(KeyCode::A) { mv -= 1.0; }
                 if is_key_down(KeyCode::Right) || is_key_down(KeyCode::D) { mv += 1.0; }
                 if is_mouse_button_down(MouseButton::Left) {
-                    let (mx, _) = mouse_position();
+                    let (mx, _) = view_mouse();
                     basket_x += (mx.clamp(120.0, 904.0) - basket_x) * (dt * 12.0).min(1.0);
                 } else {
                     basket_x = (basket_x + mv * 520.0 * dt).clamp(120.0, 904.0);
@@ -1688,7 +1707,7 @@ impl Game {
             Phase::Intro { idx, .. } => {
                 crate::art::draw_biome_bg(Biome::Home, get_time() as f32, 0.0, &self.fx, &self.tex);
                 let plate = &self.tex.intro[(*idx).min(3)];
-                let w = screen_width();
+                let w = VIEW_W;
                 let pw = 720.0;
                 let ph = 360.0;
                 let px = (w - pw) * 0.5;
@@ -1823,7 +1842,7 @@ impl Game {
     }
 
     fn draw_title(&self) {
-        let w = screen_width();
+        let w = VIEW_W;
         let t = get_time() as f32;
         crate::art::draw_biome_bg(Biome::Coral, t * 0.8, t * 22.0, &self.fx, &self.tex);
 
@@ -1917,7 +1936,7 @@ impl Game {
     }
 
     fn draw_title_buttons(&mut self, skin: &Skin) {
-        let w = screen_width();
+        let w = VIEW_W;
         let title_skin = Skin::for_biome(Biome::Coral);
         let bw = 280.0;
         let bx = (w - bw) * 0.5;
@@ -1939,7 +1958,7 @@ impl Game {
             self.audio.toggle_mute();
         }
         let _ = skin;
-        let hint = "Arrow Keys / WASD / Click to Move   |   Enter / E / Click to Interact";
+        let hint = "Arrow Keys / WASD / Click to Move   |   Enter / E / Interact   |   F11 / Alt+Enter: Fullscreen";
         let hw = dlg_width(hint, 22);
         let pill_w = hw + 38.0;
         draw_nine_slice(&self.tex, (w - pill_w) * 0.5, 660.0, pill_w, 34.0, title_skin.bg, title_skin.border);
@@ -1947,7 +1966,7 @@ impl Game {
     }
 
     fn draw_hud(&mut self, skin: &Skin) {
-        let w = screen_width();
+        let w = VIEW_W;
         let title = script::biome_title(self.biome);
         draw_nine_slice(&self.tex, 12.0, 12.0, 400.0, 44.0, skin.bg, skin.border);
         let bsize = if tag_width(title, 10) <= 372.0 { 10 } else { 9 };
@@ -1980,7 +1999,7 @@ impl Game {
     }
 
     fn draw_qte(&self, timer: f32, prog: f32, skin: &Skin) {
-        let w = screen_width();
+        let w = VIEW_W;
         crate::art::draw_biome_bg(Biome::Kelp, get_time() as f32, get_time() as f32 * 180.0, &self.fx, &self.tex);
         self.world.draw_ground(&self.tex, (get_time() as f32 * 220.0).rem_euclid(480.0), 556.0, get_time() as f32);
 
@@ -2018,7 +2037,7 @@ impl Game {
         feedback: Option<(bool, &'static str)>,
         skin: &Skin,
     ) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let mut hit = None;
 
         // Top arena header & boss portrait with impact shake on direct hit
@@ -2079,9 +2098,9 @@ impl Game {
     }
 
     fn draw_riddle(&self, idx: usize, sel: usize, picked: Option<usize>, skin: &Skin) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let r = &script::RIDDLES[idx];
-        draw_rectangle(0.0, 0.0, w, screen_height(), Color::new(0.01, 0.01, 0.03, 0.65));
+        draw_rectangle(0.0, 0.0, w, VIEW_H, Color::new(0.01, 0.01, 0.03, 0.65));
 
         let pw = 800.0;
         let ph = 568.0;
@@ -2136,7 +2155,7 @@ impl Game {
         feedback: Option<&(usize, String)>,
         skin: &Skin,
     ) -> Option<(Option<usize>, Option<usize>, bool)> {
-        let w = screen_width();
+        let w = VIEW_W;
         let pw = 920.0;
         let ph = 644.0;
         let px = (w - pw) * 0.5;
@@ -2152,7 +2171,7 @@ impl Game {
         let line_h = 28.0;
 
         let mut next_active = active_slot;
-        let (mx, my) = mouse_position();
+        let (mx, my) = view_mouse();
         let mclick = is_mouse_button_pressed(MouseButton::Left);
 
         let draw_frag = |frag: &str, x: &mut f32, y: &mut f32| {
@@ -2254,7 +2273,7 @@ impl Game {
         feedback: Option<&'static str>,
         skin: &Skin,
     ) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let mut hit = None;
         let pulse = ((beat_t * 5.2) as usize) % 4;
 
@@ -2318,7 +2337,7 @@ impl Game {
     }
 
     fn draw_maze(&self, depth: u8, q_idx: usize, sel: usize, dir_order: [maze::Dir; 4], skin: &Skin) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let q = &maze::QUESTIONS[q_idx];
         let mut hit = None;
         draw_panel(&self.tex, (w - 820.0) * 0.5, 48.0, 820.0, 610.0, skin);
@@ -2344,7 +2363,7 @@ impl Game {
     }
 
     fn draw_algae_temple(&self, stage: usize, sel: usize, feedback: Option<(bool, &'static str)>, skin: &Skin) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let tr = &cosma::ALGAE_TRIALS[stage];
         let mut hit = None;
         draw_panel(&self.tex, 60.0, 52.0, w - 120.0, 606.0, skin);
@@ -2376,7 +2395,7 @@ impl Game {
     }
 
     fn draw_stars(&self, caught: u32, lives: u8, basket_x: f32, stars: &[(f32, f32, f32, bool)], skin: &Skin) {
-        let w = screen_width();
+        let w = VIEW_W;
         let t = get_time() as f32;
         crate::art::draw_biome_bg(Biome::Slums, t, 0.0, &self.fx, &self.tex);
 
@@ -2404,7 +2423,7 @@ impl Game {
     }
 
     fn draw_torches(&self, lit: [bool; 3], skin: &Skin) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let mut hit = None;
         let flick = 1 + ((get_time() * 8.0) as usize % 2);
         draw_panel(&self.tex, (w - 640.0) * 0.5, 152.0, 640.0, 274.0, skin);
@@ -2424,7 +2443,7 @@ impl Game {
     }
 
     fn draw_genie(&self, poem_idx: usize, q_idx: usize, sel: usize, feedback: Option<(bool, &'static str)>, skin: &Skin) -> Option<usize> {
-        let w = screen_width();
+        let w = VIEW_W;
         let t = get_time() as f32;
         let poem = &cosma::POEMS[poem_idx];
         let q = &poem.questions[q_idx];
@@ -2575,7 +2594,7 @@ impl Game {
     }
 
     fn draw_crumble(&self, dist: f32, py: f32, lives: u8, shards: &[(f32, f32, f32, bool)], skin: &Skin) {
-        let w = screen_width();
+        let w = VIEW_W;
         let t = get_time() as f32;
         crate::art::draw_biome_bg(Biome::Slums, t, dist * 1600.0, &self.fx, &self.tex);
         self.world.draw_ground(&self.tex, dist * 1800.0, 556.0, t);
@@ -2612,8 +2631,8 @@ impl Game {
     }
 
     fn draw_ending(&mut self, skin: &Skin) {
-        let w = screen_width();
-        draw_rectangle(0.0, 0.0, w, screen_height(), Color::new(0.02, 0.01, 0.04, 0.55));
+        let w = VIEW_W;
+        draw_rectangle(0.0, 0.0, w, VIEW_H, Color::new(0.02, 0.01, 0.04, 0.55));
         draw_panel(&self.tex, 150.0, 74.0, w - 300.0, 560.0, skin);
 
         if let Some(np) = self.tex.portrait_expr("Nadia", "cured") {

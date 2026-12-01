@@ -194,6 +194,76 @@ async fn char_tex(name: &str) -> Texture2D {
 /// is the one number to change to resize the whole cast.
 pub const CAST_H: f32 = 88.0;
 
+/// Authoring resolution. Every screen is laid out in these units and the finished
+/// frame is letterboxed into whatever window or monitor the game runs on, so
+/// resizing or going fullscreen never distorts, crops or reflows the layout.
+pub const VIEW_W: f32 = 1024.0;
+pub const VIEW_H: f32 = 720.0;
+
+/// Fit the canvas into a window: returns (x offset, y offset, scale).
+pub fn fit_view(w: f32, h: f32) -> (f32, f32, f32) {
+    if w <= 0.0 || h <= 0.0 {
+        return (0.0, 0.0, 1.0);
+    }
+    let scale = (w / VIEW_W).min(h / VIEW_H);
+    ((w - VIEW_W * scale) * 0.5, (h - VIEW_H * scale) * 0.5, scale)
+}
+
+/// Where the canvas sits in the current window.
+pub fn view_transform() -> (f32, f32, f32) {
+    fit_view(screen_width(), screen_height())
+}
+
+/// Mouse position in canvas units, so clicks land on the art they point at.
+pub fn view_mouse() -> (f32, f32) {
+    let (mx, my) = mouse_position();
+    let (dx, dy, scale) = view_transform();
+    ((mx - dx) / scale, (my - dy) / scale)
+}
+
+#[cfg(test)]
+mod view_tests {
+    use super::*;
+
+    #[test]
+    fn native_window_is_pixel_exact() {
+        let (dx, dy, s) = fit_view(VIEW_W, VIEW_H);
+        assert_eq!((dx, dy, s), (0.0, 0.0, 1.0));
+    }
+
+    #[test]
+    fn wider_window_letterboxes_sideways() {
+        let (dx, dy, s) = fit_view(1920.0, VIEW_H);
+        assert_eq!(s, 1.0);
+        assert_eq!(dy, 0.0);
+        assert_eq!(dx, (1920.0 - VIEW_W) * 0.5);
+    }
+
+    #[test]
+    fn taller_window_letterboxes_vertically() {
+        let (dx, dy, s) = fit_view(VIEW_W, 1080.0);
+        assert_eq!(s, 1.0);
+        assert_eq!(dx, 0.0);
+        assert_eq!(dy, (1080.0 - VIEW_H) * 0.5);
+    }
+
+    #[test]
+    fn hd_fullscreen_keeps_aspect() {
+        // 1080p fullscreen: scale is 1.5, so the canvas is 1536x1080 and centred.
+        let (dx, dy, s) = fit_view(1920.0, 1080.0);
+        assert!((s - 1.5).abs() < 1e-6);
+        assert!((dy - 0.0).abs() < 1e-6);
+        assert!((dx - (1920.0 - VIEW_W * 1.5) * 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn degenerate_window_does_not_divide_by_zero() {
+        let (dx, dy, s) = fit_view(0.0, 0.0);
+        assert_eq!((dx, dy, s), (0.0, 0.0, 1.0));
+    }
+}
+
+
 /// Draw scale for a cast texture: its canvas height maps onto `CAST_H`.
 pub fn cast_k(tex: &Texture2D) -> f32 {
     CAST_H / tex.height()
@@ -564,7 +634,7 @@ pub fn draw_biome_bg(biome: Biome, t: f32, cam: f32, fx: &crate::art::fx::Fx, te
 }
 
 fn kelp_sky(fx: &crate::art::fx::Fx, tex: &Textures, t: f32, cam: f32) {
-    let w = screen_width();
+    let w = VIEW_W;
     fx.sky_draw(Biome::Kelp, 0.0, 0.0, w, 560.0);
 
     // Distant Ansimuz ocean silhouettes tiled smoothly across horizon
@@ -610,7 +680,7 @@ fn kelp_sky(fx: &crate::art::fx::Fx, tex: &Textures, t: f32, cam: f32) {
 }
 
 fn coral_sky(fx: &crate::art::fx::Fx, tex: &Textures, t: f32, cam: f32) {
-    let w = screen_width();
+    let w = VIEW_W;
     fx.sky_draw(Biome::Coral, 0.0, 0.0, w, 560.0);
 
     // Ansimuz layered background & midground reef formations
@@ -668,8 +738,8 @@ fn coral_sky(fx: &crate::art::fx::Fx, tex: &Textures, t: f32, cam: f32) {
 }
 
 fn slums_sky(fx: &crate::art::fx::Fx, tex: &Textures, t: f32, cam: f32) {
-    let w = screen_width();
-    let h = screen_height();
+    let w = VIEW_W;
+    let h = VIEW_H;
     fx.sky_draw(Biome::Slums, 0.0, 0.0, w, h);
 
     // Abyssal nebula clouds + faint aurora
@@ -734,7 +804,7 @@ fn slums_sky(fx: &crate::art::fx::Fx, tex: &Textures, t: f32, cam: f32) {
 }
 
 fn home_sky(fx: &crate::art::fx::Fx, t: f32, _cam: f32) {
-    let w = screen_width();
+    let w = VIEW_W;
     fx.sky_draw(Biome::Home, 0.0, 0.0, w, 470.0);
     for i in 0..3 {
         let x = 150.0 + i as f32 * 300.0;

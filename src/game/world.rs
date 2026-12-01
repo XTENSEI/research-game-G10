@@ -2,7 +2,7 @@
 //! Ansimuz reef fauna, particles, camera smoothing, and crisp prompts.
 
 use macroquad::prelude::*;
-use crate::art::{c, cast_k, draw_tile, fx::Fx, shadow_top, Textures};
+use crate::art::{c, cast_k, draw_tile, fx::Fx, shadow_top, view_mouse, Textures, VIEW_H, VIEW_W};
 use crate::game::script::Biome;
 use crate::game::ui::{draw_dlg_shadow, draw_nine_slice, draw_tag_shadow, dlg_width, tag_width, Skin};
 use crate::game::Progress;
@@ -347,7 +347,7 @@ impl World {
         }
 
         if is_mouse_button_pressed(MouseButton::Left) && self.interact_cd <= 0.0 {
-            let (mx, my) = mouse_position();
+            let (mx, my) = view_mouse();
             // Avoid intercepting HUD pills in top strip
             if my > 68.0 {
                 let wx = self.cam + mx;
@@ -558,7 +558,7 @@ impl World {
             self.facing * 14.0
         };
         self.cam_look += (want_look - self.cam_look) * (dt * 4.5).min(1.0);
-        let target_cam = (self.player.0 + self.cam_look - screen_width() * 0.44).clamp(0.0, (self.length - screen_width()).max(0.0));
+        let target_cam = (self.player.0 + self.cam_look - VIEW_W * 0.44).clamp(0.0, (self.length - VIEW_W).max(0.0));
         self.cam += (target_cam - self.cam) * (dt * 8.0).min(1.0);
 
         let next_lbl = self.nearest_label().map(|x| x.2.to_string());
@@ -594,7 +594,7 @@ impl World {
             while self.amb_acc[i] >= 1.0 {
                 self.amb_acc[i] -= 1.0;
                 let s = ((t * 973.0) as u64).wrapping_mul(6364136223846793005).wrapping_add(i as u64 * 91);
-                let x = self.cam + ((s >> 16) % (screen_width().max(1.0) as u64)) as f32;
+                let x = self.cam + ((s >> 16) % (VIEW_W.max(1.0) as u64)) as f32;
                 let y = 180.0 + ((s >> 28) % 390) as f32;
                 let vx = -8.0 + ((s >> 8) % 16) as f32;
                 let vy = match kind {
@@ -721,7 +721,7 @@ impl World {
                 EntityKind::Prop(idx) => {
                     let p = &self.props[idx];
                     let sx = p.x - cam;
-                    if sx < -320.0 || sx > screen_width() + 320.0 {
+                    if sx < -320.0 || sx > VIEW_W + 320.0 {
                         continue;
                     }
                     self.draw_prop(tex, fx, prog, p, sx, t);
@@ -729,7 +729,7 @@ impl World {
                 EntityKind::Actor(idx) => {
                     let a = &self.actors[idx];
                     let sx = a.x - cam;
-                    if sx < -120.0 || sx > screen_width() + 120.0 {
+                    if sx < -120.0 || sx > VIEW_W + 120.0 {
                         continue;
                     }
                     self.draw_actor(tex, a, sx, t);
@@ -760,15 +760,15 @@ impl World {
         // Bottom toast hint
         if self.hint_t > 0.0 && !self.hint.is_empty() {
             let hw = dlg_width(&self.hint, 24) + 40.0;
-            let hx = (screen_width() - hw) * 0.5;
+            let hx = (VIEW_W - hw) * 0.5;
             draw_nine_slice(tex, hx, 620.0, hw, 44.0, skin.fill, skin.accent);
             draw_dlg_shadow(&self.hint, hx + 20.0, 649.0, 24, skin.ink);
         }
     }
 
     pub fn draw_ground(&self, tex: &Textures, cam: f32, ground_y: f32, t: f32) {
-        let sw = screen_width();
-        let sh = screen_height();
+        let sw = VIEW_W;
+        let sh = VIEW_H;
         let tp = &tex.tiles;
 
         if self.biome == Biome::Home {
@@ -881,7 +881,7 @@ impl World {
     }
 
     fn draw_midground_decor(&self, tex: &Textures, cam: f32, ground_y: f32, t: f32) {
-        let sw = screen_width();
+        let sw = VIEW_W;
         match self.biome {
             Biome::Kelp => {
                 // Organic swaying kelp groves (skip landmarks so stalks frame doorways instead of slicing roofs)

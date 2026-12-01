@@ -4,7 +4,7 @@
 use std::sync::OnceLock;
 use macroquad::prelude::*;
 
-use crate::art::Textures;
+use crate::art::{view_mouse, Textures, VIEW_H, VIEW_W};
 use crate::game::script::Biome;
 use crate::game::Progress;
 
@@ -204,7 +204,7 @@ pub fn draw_panel(tex: &Textures, x: f32, y: f32, w: f32, h: f32, skin: &Skin) {
 
 /// Interactive pill/panel button with hover/press feedback. Returns true if clicked this frame.
 pub fn draw_btn(tex: &Textures, x: f32, y: f32, w: f32, h: f32, label: &str, skin: &Skin, active: bool) -> bool {
-    let (mx, my) = mouse_position();
+    let (mx, my) = view_mouse();
     let hov = mx >= x && mx <= x + w && my >= y && my <= y + h;
     let down = hov && is_mouse_button_down(MouseButton::Left);
     let dy = if down { 1.5 } else if hov { -1.0 } else { 0.0 };
@@ -229,7 +229,7 @@ pub fn draw_icon_only_btn(
     skin: &Skin,
     active: bool,
 ) -> bool {
-    let (mx, my) = mouse_position();
+    let (mx, my) = view_mouse();
     let hov = mx >= x && mx <= x + w && my >= y && my <= y + h;
     let down = hov && is_mouse_button_down(MouseButton::Left);
     let dy = if down { 1.5 } else if hov { -1.0 } else { 0.0 };
@@ -255,7 +255,7 @@ pub fn draw_btn_icon(
     skin: &Skin,
     active: bool,
 ) -> bool {
-    let (mx, my) = mouse_position();
+    let (mx, my) = view_mouse();
     let hov = mx >= x && mx <= x + w && my >= y && my <= y + h;
     let down = hov && is_mouse_button_down(MouseButton::Left);
     let dy = if down { 1.5 } else if hov { -1.0 } else { 0.0 };
@@ -386,7 +386,7 @@ impl DialogueBox {
                     self.choice_sel = k;
                 }
             }
-            let (mx, my) = mouse_position();
+            let (mx, my) = view_mouse();
             let (bx, by, bw, _) = self.panel_rect();
             let list_x = bx + 186.0;
             let list_w = bw - 216.0;
@@ -422,8 +422,8 @@ impl DialogueBox {
     }
 
     fn panel_rect(&self) -> (f32, f32, f32, f32) {
-        let w = screen_width();
-        let h = screen_height();
+        let w = VIEW_W;
+        let h = VIEW_H;
         let bw = (w - BOX_MARGIN * 2.0).min(960.0);
         let bx = (w - bw) * 0.5;
         let ease = 1.0 - (1.0 - self.open_t).powi(3);
@@ -603,7 +603,7 @@ pub fn draw_option_row_skinned(
     selected: bool,
     skin: &Skin,
 ) -> bool {
-    let (mx, my) = mouse_position();
+    let (mx, my) = view_mouse();
     let hov = mx >= x && mx <= x + w && my >= y && my <= y + h;
     let fill = if selected || hov { skin.sel } else { skin.chip };
     let border = if selected { skin.accent } else if hov { skin.chip_ink } else { skin.border };
@@ -645,8 +645,8 @@ pub fn draw_option_row_locked(
 // --- Field Notes & Pause Modals ---------------------------------------------
 
 pub fn draw_field_notes(tex: &Textures, prog: &Progress, biome: Biome, skin: &Skin) -> bool {
-    let w = screen_width();
-    let h = screen_height();
+    let w = VIEW_W;
+    let h = VIEW_H;
     draw_rectangle(0.0, 0.0, w, h, Color::new(0.01, 0.01, 0.04, 0.72));
 
     let pw = 780.0f32.min(w - 48.0);
@@ -760,8 +760,8 @@ pub enum PauseAction {
 }
 
 pub fn draw_pause_overlay(tex: &Textures, muted: bool, vol: f32, skin: &Skin) -> PauseAction {
-    let w = screen_width();
-    let h = screen_height();
+    let w = VIEW_W;
+    let h = VIEW_H;
     draw_rectangle(0.0, 0.0, w, h, Color::new(0.01, 0.01, 0.04, 0.72));
 
     let pw = 440.0;

@@ -703,11 +703,18 @@ impl Fx {
             gl_use_default_material();
         }
 
-        // 4. Hand finished opaque frame to the window
+        // 4. Hand the finished opaque frame to the window, letterboxed so the
+        //    canvas keeps its aspect at any window size or fullscreen mode.
         set_default_camera();
+        clear_background(Color::new(0.01, 0.01, 0.02, 1.0));
         let out_tex = self.out.texture.clone();
+        let (dx, dy, scale) = crate::art::view_transform();
         gl_use_material(&self.opaque_mat);
-        self.screen_quad(&out_tex, WHITE);
+        draw_texture_ex(&out_tex, dx, dy, WHITE, DrawTextureParams {
+            dest_size: Some(vec2(self.w * scale, self.h * scale)),
+            flip_y: FLIP,
+            ..Default::default()
+        });
         gl_use_default_material();
     }
 
