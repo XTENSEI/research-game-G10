@@ -133,11 +133,23 @@ jobs:
           mkdir -p release-files
           find artifacts -type f -exec cp {} release-files/ \;
           ls -lh release-files/
+      # Every tag carries its own notes in release-notes/<tag>.md, so a patch
+      # release never republishes the previous version's heading.
+      - name: Select release notes for this tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          notes="release-notes/${GITHUB_REF_NAME}.md"
+          if [ ! -f "$notes" ]; then
+            echo "::warning::$notes is missing, publishing a minimal body for ${GITHUB_REF_NAME}"
+            printf '# %s\n\nBuild from commit %s.\n' "${GITHUB_REF_NAME}" "${GITHUB_SHA}" > "$notes"
+          fi
+          cp "$notes" release-notes.selected.md
+          head -1 release-notes.selected.md
       - name: Publish tagged release (v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          body_path: RELEASE_NOTES.md
+          body_path: release-notes.selected.md
           prerelease: false
           files: release-files/*
       - name: Publish automatic latest stable build (main)
