@@ -1,18 +1,29 @@
-# v0.2.2
+# v1.0.0
 
-First versioned release of Gift of Education, built by CI from the tagged commit.
+Gift of Education, first 1.0 release. Built by CI from the tagged commit.
 
-## What this build is
+## Art status: the cast is not finished yet
 
-An educational RPG across three underwater biomes. River washes onto a moonlit
-beach, falls into a storybook world, and has to solve riddles, win rhythm battles
-and recover the Elixir of Literacy to cure Nadia.
+This is the one thing 1.0 does not deliver. Twelve characters are on final hand-drawn
+art. Ten are still on placeholder pixel sprites, waiting for paintings that have not
+arrived yet:
+
+grandparent, mark, sophie, lady, towtou, genie, thaumiel, tenebris, gill, scal
+
+They are sized, shadowed and framed to match the painted cast (see below), so they
+sit correctly in dialogue boxes, but they are not the final drawings. They will be
+replaced in a later release once the source art lands.
+
+## What this is
+
+An educational RPG across three underwater biomes. River washes onto a moonlit beach,
+falls into a storybook world, and has to solve riddles, win rhythm battles and recover
+the Elixir of Literacy to cure Nadia.
 
 ## Version on screen
 
-The title screen now shows the build version in the bottom right corner. That number
-is read from the crate at compile time, so it always matches the tag the binary was
-built from. Reporting a bug? Quote it.
+The title screen shows the build version in the bottom right corner. The number is read
+from the crate at compile time, so it always matches the tag the binary was built from.
 
 ## Art: one drawn height for the whole cast
 
@@ -22,9 +33,8 @@ built from. Reporting a bug? Quote it.
   same scale factor as the body, so nobody floats above or drags a mis-sized shadow.
 - Portraits are generated as 192x192 busts, which fixes dialogue boxes that used to
   squash full-body expression variants (nadia_sick, nadia_cured, jill_shocked).
-- Characters still waiting on final art (grandparent, mark, sophie, lady, towtou,
-  genie, thaumiel, tenebris, gill, scal) use nearest-upscaled 192 px portraits and
-  correctly sized shadows, so they sit in the dialogue box like the painted cast.
+- Placeholder characters use nearest-upscaled 192 px portraits and body-canvas shadows,
+  so they sit in the dialogue box like the painted cast.
 
 ## Hand-drawn cast
 
