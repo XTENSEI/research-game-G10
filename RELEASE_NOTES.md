@@ -1,4 +1,4 @@
-# v0.2.1
+# v0.2.2
 
 First versioned release of Gift of Education, built by CI from the tagged commit.
 
@@ -7,6 +7,12 @@ First versioned release of Gift of Education, built by CI from the tagged commit
 An educational RPG across three underwater biomes. River washes onto a moonlit
 beach, falls into a storybook world, and has to solve riddles, win rhythm battles
 and recover the Elixir of Literacy to cure Nadia.
+
+## Version on screen
+
+The title screen now shows the build version in the bottom right corner. That number
+is read from the crate at compile time, so it always matches the tag the binary was
+built from. Reporting a bug? Quote it.
 
 ## Art: one drawn height for the whole cast
 
