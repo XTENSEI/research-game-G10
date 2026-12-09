@@ -4,6 +4,8 @@ mod audio;
 mod art;
 mod embedded;
 mod game;
+#[cfg(all(target_os = "windows", feature = "win7-legacy"))]
+mod win7dpi;
 
 use macroquad::prelude::*;
 
