@@ -219,6 +219,7 @@ jobs:
           body: |
             Automated standalone 1-click build from commit ${{ github.sha }} on `main`.
             - **Windows**: Download `GiftOfEducation-windows-x86_64.exe` (or `.zip`) and double-click to play!
+            - **Windows 7 / 8**: Download `GiftOfEducation-windows7-x86_64.exe` instead. Same game, no sound, and no DLLs to install.
             - **Linux**: Extract `GiftOfEducation-linux-x86_64.tar.gz` and double-click `GiftOfEducation` (all assets bundled inside; drop replacement files in an adjacent `assets/` folder anytime to override).
             - **Browser**: Extract `GiftOfEducation-web.zip` and serve via HTTP (`play.html`).
           prerelease: false
