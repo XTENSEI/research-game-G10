@@ -8,12 +8,18 @@ description = "Educational RPG prototype: three biomes, riddles and puzzles to c
 # compiles a dummy audio backend that silently drops every play_sound call, so
 # the game ran completely mute. Enabling it gives real WebAudio in the browser.
 [features]
+default = ["audio"]
+# Kept optional so the legacy Windows 7 build can drop it: the audio crates
+# (quad-snd, lewton, ogg) do not link under -Z build-std. Without this feature
+# macroquad's dummy audio backend drops every play_sound call and the game is
+# silent but otherwise complete.
+audio = ["macroquad/audio"]
 # Legacy Windows 7 build only: resolves miniquad's shcore!GetDpiForMonitor call
 # inside the executable, because Windows 7 has no shcore.dll. See src/win7dpi.rs.
 win7-legacy = []
 
 [dependencies]
-macroquad = { version = "0.4", features = ["audio"] }
+macroquad = { version = "0.4" }
 
 [profile.release]
 opt-level = "z"
