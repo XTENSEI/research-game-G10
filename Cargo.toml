@@ -29,3 +29,11 @@ strip = true
 
 [profile.dev]
 opt-level = 1
+
+# Legacy Windows 7 build only (see the win7-legacy feature). Built with LTO
+# off, because the freshly built win7 std leaves
+# core::os::windows::__fastfail undefined (a nightly toolchain bug), and the
+# job links that build with /FORCE:UNRESOLVED instead.
+[profile.win7]
+inherits = "release"
+lto = false

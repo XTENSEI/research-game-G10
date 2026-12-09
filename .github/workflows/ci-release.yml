@@ -106,13 +106,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Build Windows 7 executable (static CRT, own std)
+        # /FORCE:UNRESOLVED: nightly's win7 std leaves
+        # core::os::windows::__fastfail undefined. It is only reached on a
+        # fatal abort, which is already the end of the process.
         env:
-          RUSTFLAGS: "-C target-feature=+crt-static"
-        run: cargo build --release --no-default-features --features win7-legacy --target x86_64-win7-windows-msvc -Z build-std=std,panic_abort
+          RUSTFLAGS: "-C target-feature=+crt-static -C link-arg=/FORCE:UNRESOLVED"
+        run: cargo build --profile win7 --no-default-features --features win7-legacy --target x86_64-win7-windows-msvc -Z build-std=std,panic_abort
       - name: Fail if the exe imports Windows 8+ or Windows 10 only APIs
         shell: pwsh
         run: |
-          $exe = "target\x86_64-win7-windows-msvc\release\literacy-rpg.exe"
+          $exe = "target\x86_64-win7-windows-msvc\win7\literacy-rpg.exe"
           $imports = & dumpbin /imports $exe | Out-String
           $forbidden = @(
             "api-ms-win-shcore-scaling",
@@ -135,7 +138,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path out | Out-Null
-          Copy-Item target\x86_64-win7-windows-msvc\release\literacy-rpg.exe out\GiftOfEducation-windows7-x86_64.exe
+          Copy-Item target\x86_64-win7-windows-msvc\win7\literacy-rpg.exe out\GiftOfEducation-windows7-x86_64.exe
           Compress-Archive -Path out\GiftOfEducation-windows7-x86_64.exe -DestinationPath out\GiftOfEducation-windows7-x86_64.zip -Force
       - uses: actions/upload-artifact@v4
         with:
