@@ -165,6 +165,7 @@ jobs:
         run: |
           mkdir -p out/GiftOfEducation-web
           cp play.html out/GiftOfEducation-web/
+          cp web/play-local.py out/GiftOfEducation-web/
           cp -r web assets out/GiftOfEducation-web/
           rm -rf out/GiftOfEducation-web/assets/tools
           (cd out && zip -r GiftOfEducation-web.zip GiftOfEducation-web)
